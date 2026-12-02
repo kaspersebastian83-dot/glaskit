@@ -6,7 +6,15 @@ GlasKit liest eine PlanKit-Datei (`*.probenplan`) **nur lesend** und zeigt die G
 
 ![Vorschau](docs/vorschau.png)
 
-Aktuelle Version: **1.6.4** (steht oben neben dem Namen).
+Aktuelle Version: **1.6.5** (steht oben neben dem Namen).
+
+## Neu in 1.6.5 (02.12.2026, Sweep)
+
+- **Kopf beim Wechsel des Projekts:** Öffnet die Projektzentrale ein anderes Projekt im offenen GlasKit (oder hat ein gewähltes Projekt noch keinen Plan), stehen oben gleich Name und Rückmelde-Link dieses Projekts – vorher noch die des vorigen Projekts bzw. „Beispielgebäude“.
+- **Falscher Ordner gewählt** (z. B. „Fotos“ oder der Archivordner): „Das ist kein Projektordner …“ statt „In diesem Projekt gibt es noch keinen Plan“ mit PlanKit-Knopf.
+- **Legende wieder einblenden:** Nach dem ✕ im Seitenfeld gab es keinen Weg zurück (nur Neuladen). Jetzt steht dort „Legende einblenden“.
+- **Verdeckte Wischfelder im Modell:** Die graue Bezeichnung des gestrichelten Umrisses lag versetzt über der eigentlichen – der Text stand doppelt da („P10 10“, mit Werten „nachgewiesenn“, „µg/cm²m²“). Sie liegt jetzt genau darauf. Prüfung f bringt dieselbe Korrektur auch in die 1.5.0-Vergleichsfassung; alles andere bleibt pixelgleich.
+- **„unter BG“ ohne Einheit:** Karte und Werte zeigen „unter BG“ statt „unter BG µg/m²“. Zahlen (auch „< 0,50“) behalten die Einheit.
 
 ## Neu in 1.6.4 (26.11.2026)
 

@@ -58,6 +58,8 @@ canvas.drag{cursor:grabbing}canvas.hit{cursor:pointer}
   border:1px solid rgba(140,185,235,.28);border-radius:14px;padding:8px 10px;color:#dbe8f6;font-size:13px;backdrop-filter:blur(6px);max-width:calc(100% - 28px);flex-wrap:wrap;justify-content:center}
 .chip{border:1px solid rgba(140,185,235,.35);background:rgba(255,255,255,.04);color:#dbe8f6;border-radius:9px;padding:7px 11px;font-size:13px;white-space:nowrap}
 .chip:hover{background:rgba(120,170,230,.18)}
+#seiteAuf{position:absolute;top:14px;right:14px;background:rgba(13,26,43,.82)}
+body.modell #seiteAuf{background:#fff}
 .chip[aria-pressed=true]{background:#3f7cc0;border-color:#6fa3dc;color:#fff}
 .chip.haupt{background:#3f7cc0;border-color:#6fa3dc;color:#fff;font-weight:600;padding:8px 15px}
 .chip.haupt:hover{background:#4d8bd0}
@@ -184,7 +186,7 @@ body.modell #ziehen{border-color:#2a2a28;background:rgba(246,244,239,.6);color:#
 <body>
 <header>
   <svg viewBox="44 4 106 101" aria-hidden="true"><g fill="#363A90"><circle cx="93.44" cy="14.19" r="3.15"/><circle cx="117.44" cy="17.06" r="8.1"/><circle cx="75.19" cy="17.94" r="8.1"/><circle cx="94.56" cy="27.06" r="4.18"/><circle cx="130.94" cy="31.94" r="3.15"/><circle cx="60.44" cy="36.94" r="3.15"/><circle cx="119.81" cy="38.81" r="4.18"/><circle cx="71.81" cy="43.06" r="4.18"/><circle cx="102.31" cy="43.81" r="5.78"/><circle cx="139.94" cy="54.19" r="8.1"/><circle cx="54.06" cy="54.69" r="8.1"/><circle cx="86.56" cy="56.44" r="5.78"/><circle cx="103.81" cy="63.94" r="5.78"/><circle cx="121.94" cy="67.44" r="4.18"/><circle cx="74.44" cy="71.06" r="4.18"/><circle cx="133.94" cy="72.19" r="3.15"/><circle cx="62.81" cy="77.06" r="3.15"/><circle cx="99.81" cy="82.56" r="4.18"/><circle cx="119.44" cy="91.44" r="8.1"/><circle cx="75.81" cy="92.19" r="8.1"/><circle cx="99.81" cy="95.56" r="3.15"/></g><g stroke="#363A90"><line x1="93.44" y1="14.19" x2="117.44" y2="17.06" stroke-width="1.4"/><line x1="75.19" y1="17.94" x2="60.44" y2="36.94" stroke-width="1.4"/><line x1="130.94" y1="31.94" x2="139.94" y2="54.19" stroke-width="1.4"/><line x1="54.06" y1="54.69" x2="62.81" y2="77.06" stroke-width="1.4"/><line x1="133.94" y1="72.19" x2="119.44" y2="91.44" stroke-width="1.4"/><line x1="75.81" y1="92.19" x2="99.81" y2="95.56" stroke-width="1.4"/><line x1="94.56" y1="27.06" x2="102.31" y2="43.81" stroke-width="1.17"/><line x1="86.56" y1="56.44" x2="74.44" y2="71.06" stroke-width="1.17"/><line x1="103.81" y1="63.94" x2="121.94" y2="67.44" stroke-width="1.17"/></g></svg>
-  <div class="brand"><b>GlasKit <small id="version" title="Version">v1.6.4</small></b><span>Das Gebäude aus Glas · Spektron</span></div>
+  <div class="brand"><b>GlasKit <small id="version" title="Version">v1.6.5</small></b><span>Das Gebäude aus Glas · Spektron</span></div>
   <div id="projekt"><b id="pName">–</b><span id="pInfo"></span></div>
   <button class="btn primary" id="ordner">Projektordner öffnen</button>
   <button class="btn" id="datei">Plan-Datei öffnen …</button>
@@ -202,6 +204,7 @@ body.modell #ziehen{border-color:#2a2a28;background:rgba(246,244,239,.6);color:#
     <div class="klein">Feld auf dem Boden = Aufsicht · stehendes Feld = Ansicht (Wand) · schwebendes Feld = Untersicht (Decke) · Kugel am gestrichelten Stiel = Oberflächenart nicht angegeben. Gefärbt ist nur das Feld der Probe; seine Größe ist ein Zeichen, keine Fläche.</div>
     <div class="klein" id="hinweisVerdeckt">Gestrichelter Umriss = die Probe liegt unter dem Geschoss darüber oder hinter einer Wand. Klick darauf zeigt sie.</div>
   </aside>
+  <button class="chip" id="seiteAuf" hidden title="Geschosse, Probenart und Bewertung wieder einblenden">Legende einblenden</button>
   <div id="karte" role="dialog" aria-label="Probe">
     <button id="karteZu" aria-label="Schließen">✕</button>
     <h2 id="kTitel"></h2><div class="ort" id="kOrt"></div>
@@ -613,7 +616,7 @@ root.SpektronOrdner = api;
 </script>
 <script>
 'use strict';
-const VERSION='1.6.4';
+const VERSION='1.6.5';
 /* ================= Bewertung: aus PlanKit (src/results.ts) übernommen – dort ändern, hier mitändern ================= */
 const UNRATED='#c3ccd5',BELOW_LIMIT='#749bb5',NOT_DETECTED='#8b83a8',NOT_DETERMINED='#9d8975';
 function labNumber(raw){
@@ -698,7 +701,7 @@ function bewerte(m,settings){
   const werte=(m.lab?.werte||[]).filter(w=>w&&typeof w.p==='string'&&typeof w.r==='string').map(w=>({p:w.p,r:w.r,u:typeof w.u==='string'?w.u:''}));
   const w=hauptwert(werte);
   if(!w)return {farbe:UNRATED,stufe:m.lab?'kein bewerteter Wert':'noch kein Laborergebnis',gruppe:'ohne|'+(m.lab?'a':'b'),text:'',werte};
-  const scale=scaleFor(settings,w.p,w.u),text=`${w.r}${w.u?' '+w.u:''}`,basis={text,param:kurzParam(w.p),skala:scale?.name||'',werte,w};
+  const scale=scaleFor(settings,w.p,w.u),text=`${w.r}${w.u&&/\d/.test(w.r)?' '+w.u:''}`,basis={text,param:kurzParam(w.p),skala:scale?.name||'',werte,w};   // „unter BG“ ohne Einheit (nicht „unter BG µg/m²“)
   if(w.p===ASBEST_PARAM&&!w.u){const c=ASBEST_SKALA.cats[asbestBefund(werte)?.gefunden?1:0];return {...basis,farbe:c.color,stufe:c.name,gruppe:'Asbest|'+c.name,hoch:c.from===1};}
   const q=labQualifier(w.r);
   if(q==='below')return {...basis,farbe:BELOW_LIMIT,stufe:'unter BG (kein gemessener Nullwert)',gruppe:'q|unter BG'};
@@ -1013,6 +1016,8 @@ async function nutzungLesen(dir){
   try{const o=await bereich(dir,'projekt'),d=o&&o.dir?o.dir:(await unterordner(dir,['_Spektron']))||dir;const h=await d.getFileHandle('_Projekt.json');
     const pj=JSON.parse(await (await h.getFile()).text());if(pj&&typeof pj.nutzung==='string')nutzung=pj.nutzung.trim();}catch{/* ohne Projektdaten */}
 }
+/** Kopf schon auf das Projekt stellen, das gerade geöffnet wird – sonst stehen dort Name und Rückmeldung des vorigen Projekts. */
+function kopfVorab(name){$('pName').textContent=name;$('pInfo').textContent='';rueckLink(istProjekt(name)?(SO?SO.projektNr(name):name.split(/[\s_-]/)[0]):'');}
 /** Rückmeldung (Audit Lauf 4, D3): wie TeamKit 0.5.1, dazu nur die Projektnummer des offenen Projekts (kein Ort – wie die Leiste). */
 function rueckLink(nr){const a=document.getElementById('lnkRueck');if(a)a.href='../rueckmeldung/?app=glaskit&version='+encodeURIComponent(VERSION)+(nr?'&projekt='+encodeURIComponent(nr):'');}
 const istProjekt=name=>/^\d{2}\.\d{2,6}(?:[\s_-]|$)/.test(String(name).normalize('NFC').trim());
@@ -1022,7 +1027,8 @@ const planKitLink=name=>PLANKIT_URL+(name&&istProjekt(name)?'#projekt='+encodeUR
 async function projektOrdnerLesen(dir){
   startZeigen({eyebrow:'Projekt',titel:dir.name,text:'Wird gelesen …',knoepfe:[]});
   let plan;try{plan=await planFinden(dir);}catch(e){startZeigen({eyebrow:'Projekt',titel:dir.name,text:`Der Ordner lässt sich nicht lesen: ${e.message||e}`,knoepfe:[K.ordner,K.beispiel]});return false;}
-  if(!plan){
+  if(!plan&&!istProjekt(dir.name)){startZeigen({eyebrow:'Ordner',titel:dir.name,text:'Das ist kein Projektordner. Wähl den Ordner eines Projekts – sein Name beginnt mit der Projektnummer, z. B. „26.0123 Musterstraße Musterstadt Dr. Ka“.',knoepfe:[{...K.ordner,primary:true},K.beispiel]});return false;}
+  if(!plan){kopfVorab(dir.name);
     startZeigen({eyebrow:'Projekt',titel:dir.name,text:'In diesem Projekt gibt es noch keinen Plan aus PlanKit – leg ihn dort an, dann steht das Gebäude hier.',
       knoepfe:[{text:'PlanKit öffnen',primary:true,href:planKitLink(dir.name),target:'plankit'},K.ordner,K.beispiel]});
     return false;}
@@ -1055,7 +1061,7 @@ function projektInUrl(name){
 }
 let zentraleLauf=0;
 async function ausZentrale(name){
-  const lauf=++zentraleLauf;
+  const lauf=++zentraleLauf;kopfVorab(name);
   startZeigen({eyebrow:'Aus der Projektzentrale',titel:`Projekt ${name}`,text:'Wird geöffnet …',knoepfe:[]});
   const root=await archiv();if(lauf!==zentraleLauf)return;
   if(!root){startZeigen({eyebrow:'Aus der Projektzentrale',titel:`Projekt ${name}`,text:'Der Archivordner ist in diesem Browser noch nicht bekannt. Öffne ihn einmal in der Projektzentrale – oder wähl hier den Projektordner selbst.',knoepfe:[{...K.ordner,primary:true},K.beispiel]});return;}
@@ -1081,7 +1087,7 @@ function startZeigen({eyebrow='',titel,text,knoepfe}){
   $('start').classList.remove('weg');
 }
 async function beispielZeigen(){
-  if(!S.demo){nutzung='';await projektLaden(beispiel(),'Beispielgebäude',true);}
+  if(!S.demo){nutzung='';await projektLaden(beispiel(),'Beispielgebäude',true);}else{kopfFuellen();rueckLink('');}   // Kopf kann noch auf einem Projekt stehen (kopfVorab)
   $('start').classList.add('weg');S.kam={yaw:-1.5,pitch:.5,zoom:.62,tx:0,ty:0,tz:mitteZ()};S.ziel={...ganz(),dauer:2.6,t:0,von:{...S.kam}};S.t0=performance.now();S.teilchen=[];
 }
 $('ordner').onclick=$('sOrdner').onclick=ordnerOeffnen;
@@ -1450,7 +1456,7 @@ function verdeckteZeichnen(){
   KOEPFE.forEach((k,nr)=>{
     k.m._zu=DECKT.some(d=>d.n>k.nr&&imVieleck(k.x,k.y,d.E));if(!k.m._zu)return;k.verdeckt=true;   // _zu: im nächsten Bild keinen Stiel zeichnen
     formPfad(k.f,k.x,k.y,k.r);cx.fillStyle='rgba(253,252,249,.75)';cx.fill();cx.setLineDash([3,2.5]);cx.lineWidth=1.8;cx.strokeStyle=k.m.b.farbe;cx.stroke();cx.setLineDash([]);
-    cx.lineWidth=3;cx.strokeStyle=MOD.halo;cx.strokeText(k.text,k.x+k.r+6,k.y);cx.fillStyle=MOD.leise;cx.fillText(k.text,k.x+k.r+6,k.y);
+    const tx=k.tx??k.x+k.r+6;cx.lineWidth=3;cx.strokeStyle=MOD.halo;cx.strokeText(k.text,tx,k.y);cx.fillStyle=MOD.leise;cx.fillText(k.text,tx,k.y);
   });
   // Der Brandherd darf nie verschwinden: liegt er hinter einer Wand oder unter einer Platte, steht ein kleines Flammenzeichen obenauf.
   for(const f of BRAENDE){if(!DECKT.some(d=>d.n>f.nr&&imVieleck(f.x,f.y,d.E)))continue;const x=f.x,y=f.y;
@@ -1518,7 +1524,7 @@ function feldZeichnen(m,g,z,jetzt,ein){
   if(fotosVon(m).length)kamera(tx+cx.measureText(text).width+12,mi.y);
   cx.restore();
   S.treffer.push({m,g,x:mi.x,y:mi.y,r:Math.max(11,R)+3});
-  if(mod)KOEPFE.push({m,x:mi.x,y:mi.y,r:Math.max(6,Math.min(15,massstab()*.16)),f,text,nr:NR++});
+  if(mod)KOEPFE.push({m,x:mi.x,y:mi.y,r:Math.max(6,Math.min(15,massstab()*.16)),f,text,tx,nr:NR++});   // tx: Umriss-Bezeichnung genau auf die des Feldes (1.6.5 – vorher doppelt versetzt)
   return true;
 }
 
@@ -1723,7 +1729,8 @@ $('fotoW').onclick=()=>{S.fotoAn=!S.fotoAn;druck($('fotoW'),S.fotoAn);};
 $('werte').onclick=()=>{S.werte=!S.werte;druck($('werte'),S.werte);};
 $('abstand').oninput=e=>{const alt=H();S.abstand=Number(e.target.value);S.kam.tz*=H()/alt;for(const t of S.teilchen)t.z*=H()/alt;};
 $('mitte').onclick=()=>{if(S.tour)tourEnde();else{karteZu();fliege(ganz(),1.2);}};
-$('seiteZu').onclick=()=>{$('seite').style.display='none';};
+$('seiteZu').onclick=()=>{$('seite').style.display='none';$('seiteAuf').hidden=false;};
+$('seiteAuf').onclick=()=>{$('seite').style.display='';$('seiteAuf').hidden=true;};
 $('bild').onclick=()=>{
   bild(performance.now());
   const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const g=c.getContext('2d');g.drawImage(cv,0,0);

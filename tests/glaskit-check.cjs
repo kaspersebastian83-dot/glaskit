@@ -46,7 +46,7 @@ const PROJ='26.0560 Teststr. Gladbeck Dr.Ka',LEER='26.0561 Ohneplan Dr.Ka';
     assert.ok((await page.evaluate(()=>window.__idb)).includes('mosaik-suite/kv/archiv'));
     assert.match(await page.locator('#pInfo').textContent(),/3 Geschosse · 20 Proben im Plan/);
     // Rückmeldung (Audit Lauf 4, D3): Programm, Version und nur die Projektnummer, eigenes Fenster
-    assert.equal(await page.getAttribute('#lnkRueck','href'),'../rueckmeldung/?app=glaskit&version=1.6.4&projekt=26.0560');
+    assert.equal(await page.getAttribute('#lnkRueck','href'),'../rueckmeldung/?app=glaskit&version=1.6.5&projekt=26.0560');
     assert.equal(await page.textContent('#lnkRueck'),'💬 Rückmeldung ↗');   // E8 (Audit Lauf 5): ein Wort für alle Apps
     assert.match(await page.getAttribute('#lnkRueck','title'),/^Fehler oder Wunsch melden – /);
     assert.equal(await page.getAttribute('#lnkRueck','target'),'rueckmeldung');
@@ -403,6 +403,11 @@ const PROJ='26.0560 Teststr. Gladbeck Dr.Ka',LEER='26.0561 Ohneplan Dr.Ka';
     if(!alt&&process.env.GLASKIT_PFLICHT)throw Error('F: GlasKit 1.5.0 (f04ec0a) fehlt im Git – in der CI muss F laufen (checkout mit fetch-depth: 0)');
     if(!alt)console.log('F übersprungen: GlasKit 1.5.0 (f04ec0a) ist in diesem Git nicht vorhanden');
     else{
+      // 1.6.5: Die graue Bezeichnung verdeckter Wischfelder im Modell lag versetzt über der eigentlichen (Text doppelt). Dieselbe Korrektur
+      // kommt hier auch in 1.5.0 – alles andere muss weiter pixelgleich sein.
+      for(const [a,b] of [['f,text,nr:NR++});\n  return true;','f,text,tx,nr:NR++});\n  return true;'],
+        ['cx.strokeText(k.text,k.x+k.r+6,k.y);cx.fillStyle=MOD.leise;cx.fillText(k.text,k.x+k.r+6,k.y);','const tx=k.tx??k.x+k.r+6;cx.strokeText(k.text,tx,k.y);cx.fillStyle=MOD.leise;cx.fillText(k.text,tx,k.y);']]){
+        assert.equal(alt.split(a).length,2,'1.5.0: Stelle für die Korrektur 1.6.5 nicht eindeutig');alt=alt.replace(a,b);}
       fs.writeFileSync(path.join(out,'glaskit-1.5.0.html'),alt);
       const pa=await ctx.newPage();pa.on('pageerror',e=>fehler.push('1.5.0: '+e.message));
       await pa.goto(url.replace(/index\.html$/,'tests/out/glaskit-1.5.0.html'));await pa.waitForFunction(()=>typeof S!=='undefined'&&S.geschosse.length===3);
