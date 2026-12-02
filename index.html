@@ -1075,7 +1075,8 @@ async function ausZentrale(name){
   startZeigen({eyebrow:'Aus der Projektzentrale',titel:`Projekt ${name}`,text:'Der Browser möchte einmal bestätigt haben, dass GlasKit den Archivordner lesen darf. GlasKit liest nur – es ändert nichts im Projekt.',
     knoepfe:[{text:`Projekt ${name} öffnen`,primary:true,id:'sErlauben',aktion:async()=>{if(await leserecht(root,true))await go();else melde('Ohne Lesezugriff auf den Archivordner kann GlasKit das Projekt nicht öffnen. Du kannst es erneut versuchen oder den Projektordner selbst wählen.',9000);}},K.beispiel]});
 }
-addEventListener('hashchange',()=>{const n=projektAusUrl();if(n&&n!==S.quelle.name)ausZentrale(n);});
+// Gleiches Projekt nur überspringen, wenn es auch zu sehen ist – steht noch das Startfeld eines anderen Projekts (A → B ohne Plan → A), neu öffnen.
+addEventListener('hashchange',()=>{const n=projektAusUrl();if(n&&(n!==S.quelle.name||!$('start').classList.contains('weg')))ausZentrale(n);});
 
 /* ---------- Startfeld ---------- */
 const K={ordner:{text:'Projektordner öffnen',aktion:()=>ordnerOeffnen()},datei:{text:'Plan-Datei öffnen …',aktion:()=>$('dateiWahl').click()},beispiel:{text:'Beispielgebäude ansehen',aktion:()=>beispielZeigen()}};
