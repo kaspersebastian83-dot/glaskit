@@ -93,11 +93,12 @@ console.log(`ok Nachzeichnungs-Vorlage gleich mit PlanKit ${neu.plankit.version}
   const faelle = [[], [W('Asbest', 'nicht nachgewiesen')], [W('Asbest', 'Chrysotil')], [W('Asbestart', 'Chrysotil'), W('Asbestgehalt', '5 - 20', '%')], [W('Asbestgehalt', '< 0,1', '%')],
     [W('Asbestgehalt', '0,5', '%'), W('Asbestart', 'Amosit')], [W('Chrysotil', 'nachgewiesen'), W('Amosit', 'kein')], [W('Asbest', '-')], [W('Asbest', '—'), W('Asbest', 'positiv')], [W('Asbest', 'n.n.')],
     [W('Asbest', 'ja')], [W('Asbest', 'Ja ')], [W('Tremolit', 'enthalten'), W('Summe 16 EPA-PAK', '12', 'mg/kg')], [W('Asbestgehalt', 'unter BG', '%')], [W('Asbestgehalt', 'kein Asbest', '')], [W('Krokydolith', 'gefunden'), W('Asbestgehalt', '20', '%')],
-    [W('Asbest', 'negativ')], [W('KMF', 'nachgewiesen')]];
+    [W('Asbestgehalt', '0', '%')], [W('Asbestgehalt', '0,0 %')], [W('Asbestgehalt', '0,01', '%')], [W('Asbestgehalt', '0', '%'), W('Asbestart', 'Chrysotil')], [W('Asbest', 'negativ')], [W('KMF', 'nachgewiesen')]];
   for (const w of faelle) {
     const x = j(g.asbestBefund(w));
     assert.deepEqual(x, j(PR.asbestBefund(w)), `asbestBefund wie PlanKit: ${JSON.stringify(w)}`);
     assert.deepEqual(x, j(RU.asbestBefund(w)), `asbestBefund wie ResultKit: ${JSON.stringify(w)}`);
   }
+  assert.equal(g.asbestBefund([W('Asbestgehalt', '0', '%')]).gefunden, false, '„0 %“ ist kein Nachweis');
   console.log(`ok Bewertung gleich wie PlanKit und ResultKit (${zahlen.length} Zahlen, ${f} Skalen-Fälle und ${r} Stufen insgesamt gegen beide Originale, ${faelle.length} Asbestbefunde)`);
 }

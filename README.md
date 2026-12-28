@@ -6,7 +6,11 @@ GlasKit liest eine PlanKit-Datei (`*.probenplan`) **nur lesend** und zeigt die G
 
 ![Vorschau](docs/vorschau.png)
 
-Aktuelle Version: **1.6.5** (steht oben neben dem Namen).
+Aktuelle Version: **1.6.6** (steht oben neben dem Namen).
+
+## Neu in 1.6.6 (28.12.2026)
+
+- Steht im Prüfbericht als Asbestgehalt „0 %“, gilt die Probe als „kein Asbest nachgewiesen“ – jetzt in allen Spektron-Apps gleich. Nennt der Prüfbericht eine Asbestart (z. B. Chrysotil), bleibt es „nachgewiesen“.
 
 ## Neu in 1.6.5 (02.12.2026, Sweep)
 
